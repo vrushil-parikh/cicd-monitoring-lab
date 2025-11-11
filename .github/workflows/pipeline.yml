@@ -1,0 +1,45 @@
+name: CI/CD Backend Pipeline
+
+# 1. Trigger: Run this workflow on every 'push' to the 'main' branch
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build-and-push:
+    # 2. Runner: Use the latest Ubuntu virtual machine
+    runs-on: ubuntu-latest
+
+    steps:
+      # 3. Checkout: Get the code from the repository
+      - name: Check out repository
+        uses: actions/checkout@v3
+
+      # 4. Setup: Install Node.js
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      # 5. Install & Test: Run backend tests
+      - name: Install dependencies
+        run: cd backend && npm install
+      
+      # (We don't have a real 'test' command, but 'npm install' acts as a build test)
+      - name: Run Tests (placeholder)
+        run: echo "Tests would run here..."
+
+      # 6. Login to Docker Hub
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKER_HUB_USERNAME }}
+          password: ${{ secrets.DOCKER_HUB_TOKEN }}
+
+      # 7. Build and Push Image
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v4
+        with:
+          context: ./backend  # Tell Docker where the Dockerfile is
+          push: true          # Push the image to Docker Hub
+          tags: ${{ secrets.DOCKER_HUB_USERNAME }}/cicd-lab-app:latest # CHANGE THIS
